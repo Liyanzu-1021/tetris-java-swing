@@ -8,7 +8,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-0-success)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> 面向对象程序设计课程设计 · 单机俄罗斯方块
+> 单机俄罗斯方块 · Java 17 + Swing
 > 标准 10×20 棋盘 · SRS 旋转 · 7-bag 随机 · 暂存 · 幽灵落点 · 连击计分 · 音效 · 最高分存档
 
 ![游戏运行界面](docs/images/live-window.png)
@@ -17,7 +17,7 @@
 
 ## 目录
 
-- [1. 项目主题与选题理由](#1-项目主题与选题理由)
+- [1. 项目主题与设计动机](#1-项目主题与设计动机)
 - [2. 相关研究](#2-相关研究)
 - [3. 程序设计](#3-程序设计)
 - [4. 实施](#4-实施)
@@ -29,7 +29,7 @@
 
 ---
 
-## 1. 项目主题与选题理由
+## 1. 项目主题与设计动机
 
 ### 1.1 主题
 
@@ -49,39 +49,36 @@
 
 1. **规则闭环，正确性可判定。** 碰撞、旋转、消行、计分都有唯一正确答案，适合写自动化测试，
    而不是“看起来能跑”的演示程序。
-2. **覆盖面广。** 一个完整游戏天然串起课程第 5–16 章的大部分内容：继承与接口、集合与泛型、
-   IO、Swing 组件与绘图、事件、多线程、菜单/对话框/音频。比“图书管理系统”更能体现并发与绘图。
-3. **并发模型典型。** “游戏循环线程 + 界面线程”是本课程最容易写出卡顿或竞态的场景，
+2. **覆盖面广。** 一个完整游戏天然涉及继承与接口、集合与泛型、文件 IO、Swing 组件与绘图、
+   事件处理、多线程、菜单/对话框/音频，能较全面地展示 Java 桌面开发的主要技术面。
+3. **并发模型典型。** “游戏循环线程 + 界面线程”是最容易写出卡顿或竞态的场景之一，
    项目必须正面解决它，而不是用 `Thread.sleep` 阻塞 EDT。
 4. **结果可量化。** 断言数量、帧耗时、碰撞检测耗时、模拟对局消行数都能写成可复现的数据，
-   便于第六章的“结果分析与讨论”。
+   便于“结果分析与讨论”部分展开。
 5. **扩展自然。** T-spin、联机对战、回放、AI 都能在现有架构上增量实现，不会推翻重写。
 
-### 1.3 与课程知识点的对应
+### 1.3 技术点与代码落点
 
-| 课件章节 | 知识点 | 本项目落点 |
+| 技术领域 | 具体能力 | 代码落点 |
 |---|---|---|
-| Ch.05 | 继承、多态、抽象类、接口 | `AbstractPiece` + 7 个子类；`ScorePolicy`、`HighScoreRepository` 接口 |
-| Ch.06 | 包、`Object`、`String`、`Math` | 分层包结构；`String.format`；`Math.sin` 合成音效 |
-| Ch.07 | 集合、泛型、`Iterator` | `ArrayDeque` 预览队列、`List` 快照、`EnumMap` 缓存 |
-| Ch.08 | 字符流/字节流、`File` | properties 最高分存档、原子写入、`Path`/`Files` |
-| Ch.09 | Swing 基础、布局管理器 | `JFrame` + `BorderLayout` + 自绘面板 |
-| Ch.10 | 事件、监听器、适配器 | `KeyAdapter`、`MouseAdapter`、菜单 `ActionListener` |
-| Ch.11 | Swing 组件 | 组件模型与布局思想；棋盘、侧栏、预览均为自绘组件 |
-| Ch.12 | `paintComponent`、`Graphics2D` | 棋盘、方块渐变、幽灵、遮罩、侧栏全部自绘 |
-| Ch.13 | 线程、同步、生命周期 | 独立游戏循环线程、`synchronized` 引擎、daemon 线程 |
-| Ch.14 | 菜单、对话框、音频 | `JMenuBar`、`JOptionPane`、`javax.sound.sampled.Clip` |
-| Ch.15 | Socket | 未使用；列为扩展方向（联机对战） |
-| Ch.16 | JDBC | 未使用；列为扩展方向（在线排行榜） |
+| 面向对象 | 继承、多态、抽象类、接口 | `AbstractPiece` + 7 个子类；`ScorePolicy`、`HighScoreRepository` 接口 |
+| 标准库 | 集合、泛型、字符串、`Math` | 分层包结构；`ArrayDeque`/`EnumMap`；`String.format`；`Math.sin` 合成音效 |
+| 文件与数据 | 字符流/字节流、`File`、properties | properties 最高分存档、原子写入、`Path`/`Files` |
+| 桌面 GUI | 容器、布局管理器、组件模型 | `JFrame` + `BorderLayout` + 自绘面板 |
+| 事件驱动 | 监听器、适配器、键盘事件 | `KeyAdapter`、`MouseAdapter`、菜单 `ActionListener` |
+| 2D 绘图 | `paintComponent`、`Graphics2D` | 棋盘、方块渐变、幽灵、遮罩、侧栏全部自绘 |
+| 并发 | 线程、同步、生命周期 | 独立游戏循环线程、`synchronized` 引擎、daemon 线程 |
+| 多媒体 | 菜单、对话框、音频 | `JMenuBar`、`JOptionPane`、`javax.sound.sampled.Clip` |
+| 网络 / 数据库 | `Socket`、JDBC | 未实现；列为扩展方向（联机对战、在线排行榜） |
 
-> 说明：Ch.15/16 不在 1.0 范围内。单机版本先把规则、并发、测试做扎实；网络与数据库属于
-> 明确的后续迭代（第 6.5 节），而不是为了“用上”而勉强拼接。
+> 说明：网络与数据库不在 1.0 范围内。单机版本先把规则、并发、测试做扎实；联机与排行榜属于
+> 明确的后续迭代（见 6.5 节），而不是为了“用上”而勉强拼接。
 
 ### 1.4 项目目标
 
 - **功能目标**：12 项核心功能全部可演示（见 5.4 验收表）。
 - **工程目标**：零依赖、一条命令构建、一条命令测试、可打包为可执行 jar。
-- **文档目标**：README 覆盖选题、研究、设计、实施、结果、分析、参考文献、源码说明；
+- **文档目标**：README 覆盖项目背景、研究、设计、实施、结果、分析、参考文献、源码说明；
   另附设计文档、测试报告、用户手册与原始运行输出。
 
 ---
@@ -139,7 +136,7 @@ Electronika 60 编写。1989 年任天堂 Game Boy 版使其成为全球现象�
 
 ### 2.6 本项目的定位
 
-| 维度 | 常见课程作业 | 本项目 |
+| 维度 | 常见入门实现 | 本项目 |
 |---|---|---|
 | 依赖 | 常引入 JUnit、图片/音频资源 | 零依赖，音效实时合成 |
 | 规则 | 简化的矩阵旋转，无踢墙 | 完整 SRS 踢墙表、7-bag、锁定延迟 |
@@ -685,8 +682,8 @@ Tetris 1.0.0 (Java 25.0.5)
 
 ### 6.1 功能完成度
 
-12 项功能需求全部实现。其中“暂存、幽灵、锁定延迟、SRS、7-bag”属于超出基础要求的
-现代规则，是本项目与普通课程作业的主要差异。
+12 项功能需求全部实现。其中“暂存、幽灵、锁定延迟、SRS、7-bag”属于现代俄罗斯方块的
+完整规则，是本项目与简化实现的主要差异。
 
 ### 6.2 性能分析
 
@@ -723,8 +720,8 @@ Tetris 1.0.0 (Java 25.0.5)
 ### 6.5 改进方向
 
 1. **规则**：T-spin 识别、B2B、消行逐行闪光与粒子效果；
-2. **联机**：基于 Ch.15 的 Socket 做双人对战，服务端权威判定，客户端只发操作；
-3. **数据**：Ch.16 JDBC + 排行榜，记录玩家、分数、时间；
+2. **联机**：基于 Socket 做双人对战，服务端权威判定，客户端只发操作；
+3. **数据**：JDBC + 排行榜，记录玩家、分数、时间；
 4. **AI**：把 `SimpleBot` 升级为多步搜索，提供“演示模式”；
 5. **体验**：主题皮肤、按键自定义、回放文件（复用快照序列）。
 
@@ -758,8 +755,7 @@ Tetris 1.0.0 (Java 25.0.5)
 10. Gamma, E., Helm, R., Johnson, R., Vlissides, J. *Design Patterns: Elements of Reusable
     Object-Oriented Software*. Addison-Wesley, 1994.
 11. Bloch, J. *Effective Java*, 3rd Edition. Addison-Wesley, 2018.
-12. 《명품 JAVA Programming》第 5–16 章讲义（继承与接口、集合与泛型、IO、Swing、事件、
-    绘图、多线程、菜单与音频、Socket、JDBC），课程课件。
+12. Horstmann, C. S. *Core Java, Volume I: Fundamentals*, 11th Edition. Oracle Press, 2018.
 
 ---
 
@@ -849,7 +845,6 @@ public boolean canPlace(int[][] cells, int px, int py) { … }
 
 | 文档 | 内容 |
 |---|---|
-| [课程设计报告](docs/课程设计报告.md) | 可直接提交的正式报告（摘要、正文、结论） |
 | [设计文档](docs/设计文档.md) | 架构、类职责、算法伪代码、并发、扩展指南 |
 | [测试报告](docs/测试报告.md) | 测试策略、用例表、结果、性能、缺陷记录 |
 | [用户手册](docs/用户手册.md) | 安装、操作、计分、存档、FAQ |
@@ -857,7 +852,7 @@ public boolean canPlace(int[][] cells, int px, int py) { … }
 
 ### E. 许可证
 
-本项目使用 [MIT License](LICENSE)，可自由用于学习、修改与分发。
+本项目使用 [MIT License](LICENSE)，可自由用于使用、修改与分发。
 
 ---
 
