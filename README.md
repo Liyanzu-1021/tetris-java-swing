@@ -1,5 +1,7 @@
 # Tetris · 俄罗斯方块（Java Swing）
 
+> 本项目 AI 使用率大概 50%，README 由 AI 书写。
+
 ![Java](https://img.shields.io/badge/Java-17%2B-2F6DB5?logo=openjdk&logoColor=white)
 ![Swing](https://img.shields.io/badge/UI-Java%20Swing-5A6CF0)
 ![Tests](https://img.shields.io/badge/tests-977%20assertions-brightgreen)
