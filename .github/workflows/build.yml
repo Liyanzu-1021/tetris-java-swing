@@ -1,0 +1,44 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile main sources
+        run: |
+          mkdir -p out/classes out/test-classes
+          javac -encoding UTF-8 --release 17 -d out/classes \
+            $(find src/main/java -name '*.java')
+
+      - name: Compile tests
+        run: |
+          javac -encoding UTF-8 --release 17 -cp out/classes -d out/test-classes \
+            $(find src/test/java -name '*.java')
+
+      - name: Run unit tests
+        run: |
+          java -cp out/classes:out/test-classes com.tetris.test.TestRunner
+
+      - name: Render demo screenshots (headless)
+        run: |
+          java -Djava.awt.headless=true -cp out/classes com.tetris.app.Main --demo
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/images/*.png
